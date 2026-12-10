@@ -59,6 +59,11 @@ resource "aws_iam_role_policy" "terraform_plan" {
         Action   = "secretsmanager:GetSecretValue"
         Resource = "*"
       },
+      {
+        Effect   = "Deny"
+        Action   = ["logs:GetLogEvents", "logs:FilterLogEvents", "logs:StartQuery", "logs:GetQueryResults", "logs:StartLiveTail"]
+        Resource = "*"
+      },
     ]
   })
 }
