@@ -1,14 +1,18 @@
+data "aws_caller_identity" "current" {}
+
 locals {
   project       = "pv"
   region        = "ap-northeast-2"
   name          = local.project
   instance_type = "t4g.small"
+  account_id    = data.aws_caller_identity.current.account_id
+  state_bucket  = "${local.project}-tfstate-${local.account_id}"
 
-  github_repos = [
-    "VOID-GSM@253180703/PV-Server@1407002025",
-    "VOID-GSM@253180703/PV-DevOps@1409495652",
-    "VOID-GSM@253180703/PV-Web@1407001594",
-  ]
+  repos = {
+    server = "VOID-GSM@253180703/PV-Server@1407002025"
+    devops = "VOID-GSM@253180703/PV-DevOps@1409495652"
+    web    = "VOID-GSM@253180703/PV-Web@1407001594"
+  }
 }
 
 module "vpc" {
@@ -45,15 +49,15 @@ module "ec2" {
 module "iam" {
   source               = "./modules/iam"
   name                 = local.name
-  github_repos         = local.github_repos
+  github_repos = values(local.repos)
   deploy_branches      = ["main", "develop"]
   ecr_repository_arns  = module.ecr.repository_arns
   ops_bucket           = module.s3.ops_bucket.name
   instance_arn         = module.ec2.instance_arn
   web_bucket_arn       = module.cloudfront.bucket_arn
   web_distribution_arn = module.cloudfront.distribution_arn
-  infra_repo           = "VOID-GSM@253180703/PV-DevOps@1409495652"
-  state_bucket         = "pv-tfstate-959589243103"
+  infra_repo = local.repos.devops
+  state_bucket = local.state_bucket
   deploy_document_arn  = module.ssm.deploy_document_arn
 }
 
@@ -89,7 +93,7 @@ module "discord_notifier" {
   policy_statements = [{
     Effect   = "Allow"
     Action   = "ssm:GetParameter"
-    Resource = "arn:aws:ssm:${local.region}:959589243103:parameter/${local.project}/alerts/DISCORD_WEBHOOK_URL"
+    Resource = "arn:aws:ssm:${local.region}:${local.account_id}:parameter/..."
   }]
 }
 

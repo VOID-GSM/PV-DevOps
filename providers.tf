@@ -9,7 +9,7 @@ terraform {
   backend "s3" {
     bucket       = "pv-tfstate-959589243103"
     key          = "pv/terraform.tfstate"
-    region       = "ap-northeast-2"
+    region = local.region
     encrypt      = true
     use_lockfile = true
   }
