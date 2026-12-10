@@ -62,4 +62,3 @@ resource "aws_iam_role_policy" "terraform_plan" {
     ]
   })
 }
-data "aws_caller_identity" "current" {}
