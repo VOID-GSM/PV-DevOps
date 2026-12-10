@@ -49,15 +49,15 @@ module "ec2" {
 module "iam" {
   source               = "./modules/iam"
   name                 = local.name
-  github_repos = values(local.repos)
+  github_repos         = values(local.repos)
   deploy_branches      = ["main", "develop"]
   ecr_repository_arns  = module.ecr.repository_arns
   ops_bucket           = module.s3.ops_bucket.name
   instance_arn         = module.ec2.instance_arn
   web_bucket_arn       = module.cloudfront.bucket_arn
   web_distribution_arn = module.cloudfront.distribution_arn
-  infra_repo = local.repos.devops
-  state_bucket = local.state_bucket
+  infra_repo           = local.repos.devops
+  state_bucket         = local.state_bucket
   deploy_document_arn  = module.ssm.deploy_document_arn
 }
 
