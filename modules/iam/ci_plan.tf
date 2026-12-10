@@ -59,9 +59,12 @@ resource "aws_iam_role_policy" "terraform_plan" {
         Action   = "secretsmanager:GetSecretValue"
         Resource = "*"
       },
-      {
-        Effect   = "Deny"
-        Action   = ["logs:GetLogEvents", "logs:FilterLogEvents", "logs:StartQuery", "logs:GetQueryResults", "logs:StartLiveTail"]
+      { # 로그 본문 조회 차단 (앱 로그에 토큰·개인정보가 찍힐 수 있음)
+        Effect = "Deny"
+        Action = [
+          "logs:GetLogEvents", "logs:FilterLogEvents", "logs:GetLogRecord",
+          "logs:StartQuery", "logs:GetQueryResults", "logs:StartLiveTail", "logs:Unmask",
+        ]
         Resource = "*"
       },
     ]
