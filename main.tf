@@ -8,6 +8,7 @@ locals {
   account_id    = data.aws_caller_identity.current.account_id
   state_bucket  = "${local.project}-tfstate-${local.account_id}"
   webhook_param = "/${local.project}/alerts/DISCORD_WEBHOOK_URL"
+  backend_ssm   = "/${local.project}/backend/"
 
   repos = {
     server = "VOID-GSM@253180703/PV-Server@1407002025"
@@ -44,7 +45,7 @@ module "ec2" {
   security_group_id = module.vpc.web_security_group_id
   ops_bucket        = module.s3.ops_bucket.name
   uploads_bucket    = module.s3.uploads_bucket.name
-  ssm_path          = "/${local.project}/"
+  ssm_path          = local.backend_ssm
 }
 
 module "iam" {
@@ -138,4 +139,5 @@ module "ssm" {
   log_group       = module.ec2.log_group_name
   instance_id     = module.ec2.instance_id
   alarm_topic_arn = module.sns.topic_arn
+  ssm_path        = local.backend_ssm
 }

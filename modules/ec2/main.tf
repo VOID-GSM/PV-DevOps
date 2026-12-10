@@ -1,4 +1,5 @@
 data "aws_region" "current" {}
+data "aws_caller_identity" "current" {}
 data "aws_subnet" "this" { id = var.subnet_id }
 data "aws_ssm_parameter" "ami" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
@@ -95,15 +96,18 @@ resource "aws_iam_role_policy" "app" {
         Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:PutObjectTagging", "s3:GetObjectTagging", "s3:DeleteObjectTagging"]
         Resource = "arn:aws:s3:::${var.uploads_bucket}/*"
       },
-      { # 앱 시크릿 
-        Effect   = "Allow"
-        Action   = "ssm:GetParametersByPath"
-        Resource = "arn:aws:ssm:${data.aws_region.current.region}:*:parameter${trimsuffix(var.ssm_path, "/")}*"
-      },
       {
         Effect   = "Allow"
         Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "${aws_cloudwatch_log_group.backend.arn}:*"
+      },
+      {
+        Effect = "Allow"
+        Action = "ssm:GetParametersByPath"
+        Resource = [
+          "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${trimsuffix(var.ssm_path, "/")}",
+          "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${var.ssm_path}*",
+        ]
       },
     ]
   })
