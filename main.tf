@@ -7,6 +7,7 @@ locals {
   instance_type = "t4g.small"
   account_id    = data.aws_caller_identity.current.account_id
   state_bucket  = "${local.project}-tfstate-${local.account_id}"
+  webhook_param = "/${local.project}/alerts/DISCORD_WEBHOOK_URL"
 
   repos = {
     server = "VOID-GSM@253180703/PV-Server@1407002025"
@@ -88,12 +89,12 @@ module "discord_notifier" {
   name        = "${local.name}-discord-notifier"
   source_file = "${path.root}/functions/discord_notifier.py"
   environment = {
-    WEBHOOK_PARAM = "/${local.project}/alerts/DISCORD_WEBHOOK_URL"
+    WEBHOOK_PARAM = local.webhook_param
   }
   policy_statements = [{
     Effect   = "Allow"
     Action   = "ssm:GetParameter"
-    Resource = "arn:aws:ssm:${local.region}:${local.account_id}:parameter/..."
+    Resource = "arn:aws:ssm:${local.region}:${local.account_id}:parameter${local.webhook_param}"
   }]
 }
 

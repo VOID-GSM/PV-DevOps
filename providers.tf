@@ -9,14 +9,14 @@ terraform {
   backend "s3" {
     bucket       = "pv-tfstate-959589243103"
     key          = "pv/terraform.tfstate"
-    region       = local.region
+    region       = "ap-northeast-2"
     encrypt      = true
     use_lockfile = true
   }
 }
 
 provider "aws" {
-  region = "ap-northeast-2"
+  region = local.region
   default_tags {
     tags = {
       Project   = "pv"
