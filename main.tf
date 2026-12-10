@@ -7,7 +7,6 @@ locals {
   instance_type = "t4g.small"
   account_id    = data.aws_caller_identity.current.account_id
   state_bucket  = "${local.project}-tfstate-${local.account_id}"
-  webhook_param = "/${local.project}/alerts/DISCORD_WEBHOOK_URL"
 
   repos = {
     server = "VOID-GSM@253180703/PV-Server@1407002025"
@@ -44,21 +43,21 @@ module "ec2" {
   security_group_id = module.vpc.web_security_group_id
   ops_bucket        = module.s3.ops_bucket.name
   uploads_bucket    = module.s3.uploads_bucket.name
-  ssm_path          = "/${local.project}/"
+  ssm_path = "/${local.project}/backend/"
 }
 
 module "iam" {
   source               = "./modules/iam"
   name                 = local.name
-  github_repos         = values(local.repos)
+  github_repos = values(local.repos)
   deploy_branches      = ["main", "develop"]
   ecr_repository_arns  = module.ecr.repository_arns
   ops_bucket           = module.s3.ops_bucket.name
   instance_arn         = module.ec2.instance_arn
   web_bucket_arn       = module.cloudfront.bucket_arn
   web_distribution_arn = module.cloudfront.distribution_arn
-  infra_repo           = local.repos.devops
-  state_bucket         = local.state_bucket
+  infra_repo = local.repos.devops
+  state_bucket = local.state_bucket
   deploy_document_arn  = module.ssm.deploy_document_arn
 }
 
@@ -89,12 +88,12 @@ module "discord_notifier" {
   name        = "${local.name}-discord-notifier"
   source_file = "${path.root}/functions/discord_notifier.py"
   environment = {
-    WEBHOOK_PARAM = local.webhook_param
+    WEBHOOK_PARAM = "/${local.project}/alerts/DISCORD_WEBHOOK_URL"
   }
   policy_statements = [{
     Effect   = "Allow"
     Action   = "ssm:GetParameter"
-    Resource = "arn:aws:ssm:${local.region}:${local.account_id}:parameter${local.webhook_param}"
+    Resource = "arn:aws:ssm:${local.region}:959589243103:parameter/${local.project}/alerts/DISCORD_WEBHOOK_URL"
   }]
 }
 
