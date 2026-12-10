@@ -16,10 +16,12 @@ terraform {
 }
 
 provider "aws" {
-  region = local.region
+  region              = local.region
+  allowed_account_ids = ["959589243103"]
+
   default_tags {
     tags = {
-      Project   = "pv"
+      Project   = local.project
       ManagedBy = "terraform"
     }
   }
