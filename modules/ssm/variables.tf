@@ -33,3 +33,13 @@ variable "patch_schedule" {
   type        = string
   default     = "cron(0 20 ? * SAT *)"
 }
+
+variable "ssm_path" {
+  description = "앱 시크릿 SSM 경로. 슬래시로 시작하고 끝나야 함"
+  type        = string
+
+  validation {
+    condition     = startswith(var.ssm_path, "/") && endswith(var.ssm_path, "/")
+    error_message = "ssm_path는 /로 시작하고 /로 끝나야 합니다."
+  }
+}
