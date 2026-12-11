@@ -31,10 +31,10 @@ jobs:
 
       - name: tflint
         env:
-          GITHUB_TOKEN: ${{ github.token }} 
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           tflint --init --config "$PWD/.tflint.hcl"
-          tflint --recursive --config "$PWD/.tflint.hcl" --format compact 
+          tflint --recursive --config "$PWD/.tflint.hcl" --format compact
 
       - name: Install trivy
         env:
@@ -47,7 +47,7 @@ jobs:
           grep " $f\$" "trivy_${TRIVY_VERSION}_checksums.txt" | sha256sum -c -
           tar -xzf "$f" trivy && sudo mv trivy /usr/local/bin/
           rm -f "$f" "trivy_${TRIVY_VERSION}_checksums.txt"
-      
+
       - name: trivy (보안 설정 검사)
         run: trivy config --severity HIGH,CRITICAL --exit-code 1 .
 
@@ -55,9 +55,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ vars.TERRAFORM_VERSION }}
           terraform_wrapper: false
@@ -66,7 +66,7 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Configure AWS credentials (OIDC, 읽기 전용)
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
           aws-region: ap-northeast-2
@@ -82,7 +82,7 @@ jobs:
           terraform plan -input=false -no-color -lock-timeout=60s -out=tfplan
           terraform show -no-color tfplan > plan.txt
 
-      - name: Comment plan on PR 
+      - name: Comment plan on PR
         if: always() && steps.plan.outcome != 'skipped'
         env:
           GH_TOKEN: ${{ github.token }}
