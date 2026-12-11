@@ -84,7 +84,7 @@ MSYS_NO_PATHCONV=1 aws ssm send-command --document-name pv-os-patch --instance-i
 - EC2는 CloudFront IP 대역에서 오는 80번 포트만 허용하고 우리 배포가 붙이는 비밀 헤더(`X-Origin-Verify`)가 없으면 백엔드가 403을 반환합니다. IMDSv2를 강제합니다.
 - 앱 시크릿(DB 비밀번호 등)은 SSM Parameter Store에만 두고 Terraform 코드와 state에 남기지 않습니다. 예외로 `X-Origin-Verify` 값은 Terraform이 생성하므로 state와 CloudFront 설정에 남습니다. 계정 읽기 권한(PR plan 역할 포함)으로 볼 수 있는 값이라 DB 비밀번호보다 낮은 등급으로 분류합니다([ADR 006](docs/adr/006-origin-verify-header.md)).
 - PR마다 trivy로 보안 설정을 검사합니다. 비용·설계상 적용하지 않은 항목(WAF, SNS 암호화, VPC 엔드포인트 등)은 사유와 함께 예외로 기록합니다(`.trivyignore`, 리소스별 인라인 주석).
-- 외부 GitHub Actions는 모두 커밋 SHA로 고정합니다. 버전 업데이트는 분기마다 수동으로 확인하고 취약점이 공개된 경우에만 Dependabot 보안 업데이트 PR을 받습니다.
+- 외부 GitHub Actions는 모두 커밋 SHA로 고정합니다. SHA 고정 Action은 Dependabot 취약점 알림 대상이 아니므로 Dependabot이 월 1회 minor·patch 업데이트를 묶어 PR로 올립니다(공개 후 7일 지난 버전만). major 업데이트는 분기마다 수동으로 검토합니다.
 - 외부에서 받는 바이너리는 버전을 고정하고 SHA256 체크섬을 검증한 뒤 설치합니다(CI의 trivy, EC2의 docker compose).
 
 ## Monitoring
