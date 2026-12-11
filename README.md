@@ -82,7 +82,7 @@ MSYS_NO_PATHCONV=1 aws ssm send-command --document-name pv-os-patch --instance-i
 - GitHub Actions는 OIDC로 인증하며 장기 Access Key를 쓰지 않습니다.
 - 배포 역할은 지정한 SSM 문서만 실행할 수 있습니다. PR plan 역할은 읽기 전용이며 그 안에서도 SSM 파라미터 값·state 외 S3 객체·CloudWatch 로그 본문 조회는 명시적으로 차단합니다.
 - EC2는 CloudFront IP 대역에서 오는 80번 포트만 허용하고 우리 배포가 붙이는 비밀 헤더(`X-Origin-Verify`)가 없으면 백엔드가 403을 반환합니다. IMDSv2를 강제합니다.
-- 앱 시크릿(DB 비밀번호 등)은 SSM Parameter Store에만 두고 Terraform 코드와 state에 남기지 않습니다. 예외로 `X-Origin-Verify` 값은 Terraform이 생성하므로 state에 남으며 state 버킷의 암호화·퍼블릭 차단·plan 역할 접근 제한으로 보완합니다([ADR 006](docs/adr/006-origin-verify-header.md)).
+- 앱 시크릿(DB 비밀번호 등)은 SSM Parameter Store에만 두고 Terraform 코드와 state에 남기지 않습니다. 예외로 `X-Origin-Verify` 값은 Terraform이 생성하므로 state와 CloudFront 설정에 남습니다. 계정 읽기 권한(PR plan 역할 포함)으로 볼 수 있는 값이라 DB 비밀번호보다 낮은 등급으로 분류합니다([ADR 006](docs/adr/006-origin-verify-header.md)).
 - PR마다 trivy로 보안 설정을 검사합니다. 비용·설계상 적용하지 않은 항목(WAF, SNS 암호화, VPC 엔드포인트 등)은 사유와 함께 예외로 기록합니다(`.trivyignore`, 리소스별 인라인 주석).
 - 외부 GitHub Actions는 모두 커밋 SHA로 고정하고 Dependabot으로 Action·Terraform provider를 주 1회 갱신합니다.
 - 외부에서 받는 바이너리는 버전을 고정하고 SHA256 체크섬을 검증한 뒤 설치합니다(CI의 trivy, EC2의 docker compose).
