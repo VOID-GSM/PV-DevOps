@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, timezone: Asia/Seoul }
+    groups:
+      actions: { patterns: ["*"] }
+    commit-message: { prefix: "chore(deps)" }
+
+  - package-ecosystem: terraform
+    directories: ["/", "/bootstrap"]
+    schedule: { interval: weekly, day: monday, timezone: Asia/Seoul }
+    groups:
+      providers: { patterns: ["*"] }
+    commit-message: { prefix: "chore(deps)" }
